@@ -134,7 +134,7 @@
 
         .action-btn:hover { opacity: 0.8; }
 
-        /* Split-Layout: Links Tabelle, Rechts Kärtchen */
+        /* Split-Layout */
         .game-layout {
             display: flex;
             flex-grow: 1;
@@ -155,7 +155,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 800px;
+            min-width: 900px;
         }
 
         th, td {
@@ -164,18 +164,24 @@
             text-align: left;
             vertical-align: top;
             width: 25%;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             line-height: 1.4;
         }
 
         th { background-color: #f5f5f7; font-weight: 600; position: sticky; top: 0; z-index: 5; }
 
+        .slot-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .slot {
-            min-height: 50px;
+            min-height: 44px;
             background-color: #fafafa;
             border: 2px dashed #d1d1d6;
             border-radius: 8px;
-            padding: 6px;
+            padding: 4px;
             transition: all 0.3s;
             display: flex;
             align-items: center;
@@ -201,6 +207,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            min-width: 250px;
         }
 
         .card-section h3 {
@@ -218,17 +225,17 @@
             padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .card {
             background-color: white;
             border: 1px solid #d1d1d6;
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             cursor: grab;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             width: 100%;
             box-sizing: border-box;
             user-select: none;
@@ -256,16 +263,10 @@
                 padding: 10px;
                 padding-bottom: 250px;
             }
-            .table-section {
-                flex: none;
-                overflow-x: auto;
-                padding: 10px;
-            }
+            .table-section { flex: none; overflow-x: auto; padding: 10px; }
             .card-section {
                 position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
+                bottom: 0; left: 0; right: 0;
                 height: 240px;
                 border-radius: 20px 20px 0 0;
                 box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
@@ -302,12 +303,10 @@
     </div>
 
     <div id="game-screen">
-        
         <div class="controls">
             <button class="action-btn secondary" onclick="showStartScreen()">Zurück</button>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
                 <button class="action-btn" id="btn-solve" onclick="solveTable()" style="background-color: var(--warning); color: #000;">Tabelle automatisch lösen</button>
-                
                 <button class="action-btn" id="btn-pdf" onclick="exportPDF()" style="background-color: var(--success);">Lösung als PDF</button>
                 <button class="action-btn" id="btn-next" onclick="nextGroup()">Nächste Tabelle</button>
             </div>
@@ -333,73 +332,121 @@
 
             <div class="card-section">
                 <h3>Kärtchen zum Zuordnen</h3>
-                <div id="card-pool">
-                    </div>
+                <div id="card-pool"></div>
             </div>
         </div>
-
     </div>
 </div>
 
 <script>
+    // DATENSTRUKTUR (mit Arrays für mehrere Punkte pro Zelle)
     const data = {
         "A": {
             title: "Gruppe A: Soziale Organisation",
             rows: [
-                { verhalten: "Bildung stabiler Rotten", beschreibung: "Weibchen, Nachkommen und Ferkel schließen sich zu festen Gruppen von 20–30 Tieren zusammen.", funktion: "Schutz der Gemeinschaft und soziale Stabilität.", anspruch: "Ausreichend großer Lebensraum (Habitat)." },
-                { verhalten: "Führung durch „funktionale Autorität“", beschreibung: "Die erfahrenste Bache gibt Anstöße für Ruhephasen und bestimmt Wanderrouten.", funktion: "Sicherheit und Nutzung der Lebenserfahrung des Leittieres.", anspruch: "Vorhandensein eines erfahrenen Leittieres." },
-                { verhalten: "Einhaltung einer stabilen Hierarchie", beschreibung: "Die Rangordnung unter den Weibchen bleibt über lange Zeit gleich.", funktion: "Vermeidung von kräftezehrenden Kämpfen innerhalb der Gruppe.", anspruch: "Stabile Gruppenzusammensetzung ohne ständige Wechsel." },
-                { verhalten: "Lebenswege der Eber", beschreibung: "Junge Männchen verlassen die Rotte mit 10–18 Monaten und leben später solitär.", funktion: "Fortpflanzung (Kontakt zu Rotten nur während der Rausche).", anspruch: "Vernetzte Gebiete für Wanderungen und Reviere für Einzelgänger." },
-                { verhalten: "Sinneserkennung", beschreibung: "Kombination von Geruch, Stimme und Aussehen zur Identifizierung.", funktion: "Austausch von Infos über Identität, Gesundheit und Hormone.", anspruch: "Soziale Nähe für direkten Kontakt." },
-                { verhalten: "Langzeit-Informationsspeicherung", beschreibung: "Speichern von Wissen über Artgenossen und Objekte über lange Zeiträume.", funktion: "Bewältigung komplexer sozialer Gefüge.", anspruch: "Komplexe Umwelt mit sozialen Herausforderungen." },
-                { verhalten: "„Freundschaften“", beschreibung: "Gezielte Auswahl von Partnern für engen Körperkontakt beim Schlafen.", funktion: "Festigung positiver Bindungen basierend auf Sympathie.", anspruch: "Wahlmöglichkeit zwischen verschiedenen Sozialpartnern." },
-                { verhalten: "Soziale Rollen", beschreibung: "Bildung von Netzwerken mit Knotenpunkten (Hubs) und Tieren am Rand.", funktion: "Stärkung des Zusammenhalts oder Distanzierung von Unruhestiftern.", anspruch: "Funktionierende Gruppenstruktur." },
-                { verhalten: "Emotionale Ansteckung", beschreibung: "Schweine reagieren empfindlich auf Stress oder Schmerz ihrer Artgenossen.", funktion: "Schnelle Reaktion der gesamten Gruppe auf Gefahren.", anspruch: "Enge soziale Einbindung in die Gruppe." },
-                { verhalten: "Stressabbau durch Freunde", beschreibung: "Die bloße Anwesenheit vertrauter Partner mindert die Folgen negativer Erlebnisse.", funktion: "„Soziale Pufferung“ zum Schutz der Gesundheit.", anspruch: "Vorhandensein stabiler, vertrauter Bindungen." }
+                { 
+                    verhalten: "Bildung stabiler Rotten", 
+                    beschreibung: ["Weibchen, Nachkommen und Ferkel bilden feste Gruppen von 20–30 Tieren."], 
+                    funktion: ["Schutz der Gemeinschaft", "Soziale Sicherheit und Ruhe"], 
+                    anspruch: ["Ausreichend großer Lebensraum", "Konstante Gruppenzusammensetzung", "Natürliche, gemischte Altersstruktur"] 
+                },
+                { 
+                    verhalten: "Führung durch „funktionale Autorität“", 
+                    beschreibung: ["Die erfahrenste Bache gibt Anstöße für Ruhephasen und bestimmt Wanderrouten/Nestplätze."], 
+                    funktion: ["Sicherheit durch Lebenserfahrung", "Vermeidung von Fehlentscheidungen der Gruppe"], 
+                    anspruch: ["Vorhandensein älterer, erfahrener Leittiere", "Eine Umwelt, in der Routen und Plätze frei gewählt werden können"] 
+                },
+                { 
+                    verhalten: "Einhaltung einer stabilen Hierarchie", 
+                    beschreibung: ["Die Rangordnung unter den Weibchen bleibt über lange Zeit gleich."], 
+                    funktion: ["Vermeidung von kräftezehrenden und gefährlichen Kämpfen"], 
+                    anspruch: ["Stabile soziale Gruppe", "Ausreichend Platz, damit rangniedere Tiere ausweichen können"] 
+                },
+                { 
+                    verhalten: "Lebenswege der Eber", 
+                    beschreibung: ["Junge Männchen verlassen die Rotte mit 10–18 Monaten und leben solitär."], 
+                    funktion: ["Vermeidung von Inzucht", "Spezialisierung auf die Fortpflanzung"], 
+                    anspruch: ["Weitläufiges Gelände zum Abwandern", "Gebiete, in denen Einzelgänger ungestört leben können"] 
+                },
+                { 
+                    verhalten: "Sinneserkennung", 
+                    beschreibung: ["Kombination von Geruch, Stimme und Aussehen zur Identifizierung."], 
+                    funktion: ["Wissen über Identität, Gesundheit und Hormone des Gegenübers"], 
+                    anspruch: ["Möglichkeit für direkten physischen Kontakt", "Akustisch ungestörte Umgebung", "Überschaubare Gruppengröße"] 
+                },
+                { 
+                    verhalten: "Langzeit-Informationsspeicherung", 
+                    beschreibung: ["Speichern von Wissen über Artgenossen und komplexe Umgebungen über lange Zeiträume."], 
+                    funktion: ["Bewältigung anspruchsvoller sozialer Gefüge und Navigation im Raum"], 
+                    anspruch: ["Eine abwechslungsreiche, geistig anregende Umgebung (Strukturen, Verstecke, Objekte)"] 
+                },
+                { 
+                    verhalten: "„Freundschaften“", 
+                    beschreibung: ["Gezielte Auswahl von bestimmten Partnern für engen Körperkontakt beim Schlafen."], 
+                    funktion: ["Festigung positiver Bindungen basierend auf Sympathie und Vertrauen"], 
+                    anspruch: ["Freie Partnerwahl", "Ausreichend zusammenhängende Liegefläche für gemeinsames Ruhen"] 
+                },
+                { 
+                    verhalten: "Soziale Rollen", 
+                    beschreibung: ["Bildung von Netzwerken mit Knotenpunkten („Hubs“) und Tieren am Rand."], 
+                    funktion: ["Stärkung des Zusammenhalts", "Möglichkeit zur räumlichen Distanzierung"], 
+                    anspruch: ["Großes Platzangebot, das eine Aufteilung in Zentrum und Randbereich zulässt"] 
+                },
+                { 
+                    verhalten: "Emotionale Ansteckung", 
+                    beschreibung: ["Schweine reagieren extrem empfindlich auf Stress, Panik oder Schmerz ihrer Artgenossen."], 
+                    funktion: ["Lebensrettend: Schnelle Fluchtreaktion der gesamten Gruppe auf Gefahren"], 
+                    anspruch: ["Stressarme Grundumgebung", "Genügend Raum für eine gemeinsame Fluchtbewegung"] 
+                },
+                { 
+                    verhalten: "Stressabbau durch Freunde", 
+                    beschreibung: ["Die bloße Anwesenheit vertrauter Partner mindert die körperlichen Folgen negativer Erlebnisse."], 
+                    funktion: ["„Soziale Pufferung“ zum Schutz der Gesundheit und des Immunsystems"], 
+                    anspruch: ["Dauerhafter Verbleib im gewohnten Familienverband oder bei vertrauten Partnern"] 
+                }
             ]
         },
         "B": {
             title: "Gruppe B: Kommunikation & Rituale",
             rows: [
-                { verhalten: "Ohrstellung", beschreibung: "Das Schwein richtet die Ohren nach vorne, legt sie nach hinten an oder hält sie asymmetrisch.", funktion: "Dient als „Stimmungsbarometer“ für die Artgenossen.", anspruch: "Sichtkontakt zwischen den Tieren." },
-                { verhalten: "Ausdruck über den Schwanz", beschreibung: "Geringelt (entspannt), wedelnd (freudig) oder eingezogen (akuter Stress).", funktion: "Signalisierung des Wohlbefindens oder Warnsignal bei Not.", anspruch: "Bewegungsfreiheit für Signale." },
-                { verhalten: "Signale durch Nacken und Körper", beschreibung: "Gestreckter Nacken vs. gesenkter Nacken.", funktion: "Konfliktvermeidung und Verdeutlichung von Absichten.", anspruch: "Freie Sicht auf die Körpersprache." },
-                { verhalten: "Lebenswege der Eber", beschreibung: "Wechsel von der Muttergruppe zur solitären Lebensweise als Einzelgänger.", funktion: "Vermeidung von Inzucht und Suche nach Paarungspartnern.", anspruch: "Ausreichend Platz für unterschiedliche Lebensweisen." },
-                { verhalten: "Ruhiges Grunzen", beschreibung: "Kurze, tiefe Töne in gleichmäßigem Rhythmus.", funktion: "Kontaktpflege innerhalb der Gruppe bei Wohlbefinden.", anspruch: "Soziale Gruppe für akustischen Austausch." },
-                { verhalten: "Alarmrufe („Bellen“)", beschreibung: "Kurze, raue Laute ohne feste Tonhöhe.", funktion: "Warnung der Gruppe vor Gefahr und Auslösung der Flucht.", anspruch: "Akustische Reichweite innerhalb des Reviers." },
-                { verhalten: "Hohe Schreie / Quieken", beschreibung: "Sehr hohe, laute Töne bei Schmerz oder Unterordnung.", funktion: "Signalisieren von extremer Not oder Nachgeben im Rangstreit.", anspruch: "Soziale Interaktion mit Artgenossen." },
-                { verhalten: "Rhythmischer „Säugegesang“", beschreibung: "Spezielles Grunzen der Muttersau.", funktion: "Locken der Ferkel und Steuerung des Milchflusses.", anspruch: "Geschützte Plätze für die Aufzucht." },
-                { verhalten: "Abstand bei Futtersuche", beschreibung: "Einhalten einer Distanz von 2 bis 4 Metern zum nächsten Tier.", funktion: "Raum für individuelle Erkundung ohne Bedrängung.", anspruch: "Weitläufiges Gelände mit Futtervorkommen." },
-                { verhalten: "Nasenkontakt", beschreibung: "Direktes Berühren von Nase zu Nase.", funktion: "Freundschaftliche Geste zur Festigung der sozialen Bindung.", anspruch: "Friedliches Sozialgefüge." },
-                { verhalten: "Seitliches Drücken/Aushebeln", beschreibung: "Schulterdruck oder Anheben mit dem Rüssel.", funktion: "Rituelles Messen der Kraft zur Klärung der Rangordnung.", anspruch: "Ausreichend Raum für körperliche Interaktion." }
+                { verhalten: "Ohrstellung", beschreibung: ["Das Schwein richtet die Ohren nach vorne, legt sie an oder hält sie asymmetrisch."], funktion: ["Dient als sichtbares „Stimmungsbarometer“ für die Artgenossen"], anspruch: ["Ausreichend Licht und Sichtkontakt, um feine Mimik zu lesen", "Uneingeschränkte körperliche Unversehrtheit zur Signalgebung"] },
+                { verhalten: "Ausdruck über den Schwanz", beschreibung: ["Geringelt (entspannt), wedelnd (freudig) oder eingezogen (akuter Stress)."], funktion: ["Weithin sichtbare Signalisierung des Wohlbefindens oder Warnsignal bei Not"], anspruch: ["Körperliche Unversehrtheit und freie Beweglichkeit aller Gliedmaßen/Körperteile"] },
+                { verhalten: "Signale durch Nacken und Körper", beschreibung: ["Gestreckter Nacken (Imponieren) vs. gesenkter Nacken (Unterwerfung)."], funktion: ["Visuelle Konfliktvermeidung und Verdeutlichung von Absichten ohne Kampf"], anspruch: ["Freie Sicht auf den gesamten Körper des Gegenübers", "Rutschfester Boden für eine sichere Körperhaltung"] },
+                { verhalten: "Ruhiges Grunzen", beschreibung: ["Kurze, tiefe Töne in gleichmäßigem Rhythmus."], funktion: ["Kontaktpflege innerhalb der Gruppe", "Signalisieren von Entspannung"], anspruch: ["Ein natürlicher Geräuschpegel, der leise Laute nicht übertönt"] },
+                { verhalten: "Alarmrufe („Bellen“)", beschreibung: ["Kurze, raue Laute ohne feste Tonhöhe."], funktion: ["Akute Warnung der Gruppe vor Gefahr und Auslösung der Flucht"], anspruch: ["Genügend Platz, um auf das Warnsignal hin rennen/fliehen zu können"] },
+                { verhalten: "Hohe Schreie / Quieken", beschreibung: ["Sehr hohe, laute Töne bei Schmerz, Stress oder Unterordnung."], funktion: ["Signalisieren von extremer Not", "Lebensrettendes Signal der Unterwerfung im Rangstreit"], anspruch: ["Möglichkeit für Artgenossen, auf das Signal angemessen zu reagieren (z.B. den Kampf abzubrechen)"] },
+                { verhalten: "Rhythmischer „Säugegesang“", beschreibung: ["Spezielles, rhythmisches Grunzen der Muttersau."], funktion: ["Locken der Ferkel an das Gesäuge", "Steuerung des lebenswichtigen Milchflusses"], anspruch: ["Akustisch geschützte, ruhige Plätze für die ungestörte Aufzucht"] },
+                { verhalten: "Abstand bei Futtersuche", beschreibung: ["Einhalten einer Individualdistanz von 2 bis 4 Metern zum nächsten fressenden Tier."], funktion: ["Vermeidung von Futterneid", "Raum für ungestörte, individuelle Erkundung"], anspruch: ["Weitläufiges Futterangebot, das sich über viel Fläche verteilt"] },
+                { verhalten: "Nasenkontakt", beschreibung: ["Direktes Berühren von Nase zu Nase (Naso-nasal)."], funktion: ["Freundschaftliche Geste zur Festigung der sozialen Bindung und Informationsaustausch"], anspruch: ["Möglichkeit für direkten, uneingeschränkten frontalen Körperkontakt"] },
+                { verhalten: "Seitliches Drücken/Aushebeln", beschreibung: ["Schulterdruck oder Anheben des Gegners mit dem Rüssel."], funktion: ["Rituelles Messen der Kraft zur Klärung der Rangordnung", "Spielerisches Training"], anspruch: ["Ausreichend Raum und ein trittsicherer, ebener Untergrund für dynamische Bewegungen"] }
             ]
         },
         "C": {
             title: "Gruppe C: Strategien & Raum",
             rows: [
-                { verhalten: "Die „Win-Shift“-Strategie", beschreibung: "Schweine merken sich Futterstellen, meiden diese aber nach Erfolg vorerst.", funktion: "Schutz der Ressourcen, damit diese nachwachsen können.", anspruch: "Regenerationsfähige Natur (Wurzeln, Früchte)." },
-                { verhalten: "Soziales Lernen", beschreibung: "Unerfahrene Tiere folgen informierten Gruppenmitgliedern zu Futterstellen.", funktion: "Schnellerer Zugang zu Nahrung durch kollektives Wissen.", anspruch: "Erfahrene Gruppenmitglieder." },
-                { verhalten: "Gezielte Täuschung", beschreibung: "Verbergen von Futterentdeckungen oder Irreführung von Ranghöheren.", funktion: "Schutz der eigenen Nahrung vor stärkeren Tieren.", anspruch: "Soziale Hierarchie mit Futterkonkurrenz." },
-                { verhalten: "Auswahl von „Hotspots“", beschreibung: "Gezielte Rückkehr zu Stellen mit energiereichem Futter.", funktion: "Effiziente Energieaufnahme.", anspruch: "Ressourcenreiche Gebiete." },
-                { verhalten: "Zeitaufwand Nahrungssuche", beschreibung: "76–80 % des Tages werden mit Wühlen und Suchen verbracht.", funktion: "Sicherstellung der Energieversorgung als Allesfresser.", anspruch: "Boden mit natürlichem Futterangebot." },
-                { verhalten: "Lange Wanderstrecken", beschreibung: "Tägliche Strecken von 4 bis 6 Kilometern.", funktion: "Erschließung weit verteilter Futterquellen.", anspruch: "Weitläufige, unverbaute Landschaften." },
-                { verhalten: "Bevorzugung von „erarbeitetem“ Futter", beschreibung: "Schweine wühlen lieber selbst, statt „umsonst“ zu fressen.", funktion: "Das Suchverhalten selbst bereitet Freude.", anspruch: "Wühlfähiger Boden." },
-                { verhalten: "Nutzung eines großflächigen Reviers", beschreibung: "Beanspruchung von 40 bis 150 Quadratkilometern in Europa.", funktion: "Deckung aller täglichen Bedürfnisse (Futter, Partner).", anspruch: "Zusammenhängende Waldgebiete." },
-                { verhalten: "Natürliche Dichte pro Fläche", beschreibung: "Ca. 10 Tiere pro Quadratkilometer in Westeuropa.", funktion: "Anpassung an das natürliche Nahrungsangebot der Umwelt.", anspruch: "Intaktes Ökosystem ohne menschliche Beifütterung." }
+                { verhalten: "Die „Win-Shift“-Strategie", beschreibung: ["Schweine merken sich Futterstellen, meiden diese aber nach Erfolg vorübergehend."], funktion: ["Schutz der Nahrungsquellen, damit Wurzeln oder Früchte nachwachsen können"], anspruch: ["Eine regenerative, natürliche Umgebung", "Mehrere räumlich getrennte Nahrungsquellen zur Auswahl"] },
+                { verhalten: "Soziales Lernen", beschreibung: ["Unerfahrene Tiere beobachten und folgen „informierten“ Gruppenmitgliedern zu Futterstellen."], funktion: ["Schnellerer, sicherer Zugang zu Nahrung durch kollektives Wissen"], anspruch: ["Altersgemischte Gruppen zur Wissensweitergabe"] },
+                { verhalten: "Gezielte Täuschung", beschreibung: ["Verbergen von Futterentdeckungen oder bewusstes Irreführen von Ranghöheren."], funktion: ["Cleverer Schutz der eigenen Nahrung vor stärkeren Tieren"], anspruch: ["Sichtschutz, Versteckmöglichkeiten und komplexe Landschaftsstrukturen"] },
+                { verhalten: "Auswahl von „Hotspots“", beschreibung: ["Gezielte Rückkehr zu Stellen mit besonders energiereichem Futter."], funktion: ["Sehr effiziente Energieaufnahme bei minimalem Aufwand"], anspruch: ["Ein strukturiertes Gebiet mit ungleichmäßig verteilten Nahrungsangeboten"] },
+                { verhalten: "Zeitaufwand Nahrungssuche", beschreibung: ["76–80 % des Tages werden aktiv mit Wühlen und Suchen verbracht."], funktion: ["Sicherstellung der Energieversorgung als Allesfresser", "Zentrale Tagesbeschäftigung"], anspruch: ["Weicher, durchwühlbarer Untergrund (Erde, Waldboden)", "Futter, das durch Suchen und Wühlen freigelegt werden muss"] },
+                { verhalten: "Lange Wanderstrecken", beschreibung: ["Tägliche Strecken von 4 bis 6 Kilometern im langsamen Suchgang."], funktion: ["Erschließung weit verteilter Futterquellen", "Natürliche körperliche Auslastung"], anspruch: ["Weitläufige Flächen oder vernetzte Korridore zur freien Bewegung"] },
+                { verhalten: "Bevorzugung von „erarbeitetem“ Futter", beschreibung: ["Schweine wühlen und suchen lieber selbst, statt Nahrung ohne eigenen Aufwand aufzunehmen."], funktion: ["Befriedigung des angeborenen Erkundungstriebs", "Das Suchverhalten selbst schüttet Glückshormone aus"], anspruch: ["Ständiger Zugang zu manipulierbarem Naturmaterial (Erde, Wurzeln, Pflanzenbestandteile)"] },
+                { verhalten: "Nutzung eines großflächigen Reviers", beschreibung: ["Beanspruchung von 40 bis 150 Quadratkilometern."], funktion: ["Deckung aller täglichen und saisonalen Bedürfnisse (Futter, Partner, Aufzucht)"], anspruch: ["Großflächige, zusammenhängende Landschaftsräume"] },
+                { verhalten: "Natürliche Dichte pro Fläche", beschreibung: ["Ca. 10 Tiere pro Quadratkilometer unter natürlichen Bedingungen."], funktion: ["Perfekte Anpassung an das natürliche Nahrungs- und Platzangebot der Umwelt"], anspruch: ["Ausreichend Raum zur Wahrung der Individualdistanz"] }
             ]
         },
         "D": {
             title: "Gruppe D: Hygiene & Klimamanagement",
             rows: [
-                { verhalten: "Trennung der Plätze", beschreibung: "Die Tiere halten ihre Schlafplätze sauber und legen Kotplätze entfernt an.", funktion: "Angeborener Hygieneinstinkt zur Vermeidung von Verschmutzung.", anspruch: "Genügend Platz für räumliche Trennung." },
-                { verhalten: "Standortwahl für Kotplätze", beschreibung: "Bevorzugung von feuchten Stellen oder offenen Bereichen mit Weitblick.", funktion: "Kombination aus Sauberkeit und Sicherheit.", anspruch: "Feuchte Stellen oder Wasserquellen." },
-                { verhalten: "Markierung der Pfade", beschreibung: "Koten an den Rändern der festen Pfade („Wechsel“).", funktion: "Territoriale Markierung als Signal an Artgenossen.", anspruch: "Existierende Pfadsysteme im Wald." },
-                { verhalten: "Täglicher Schlafplatz", beschreibung: "Jeden Abend wird ein gemütlicher Platz vorbereitet.", funktion: "Schutz und Erholung für die Nacht.", anspruch: "Pflanzenmaterial (Gras, Laub, Zweige)." },
-                { verhalten: "Aufbau des Wurfnests", beschreibung: "Graben einer Kuhle und Bau eines schützenden Walls aus Pflanzen.", funktion: "Schutz der Ferkel vor Kälte und Erdrücken durch die Sau.", anspruch: "Versteckte Plätze und Baumaterialien." },
-                { verhalten: "Einsatz von Hilfsmitteln", beschreibung: "Nutzung von Baumrinde als Schaufel zum Ausheben der Erde.", funktion: "Effizienzsteigerung beim Nestbau.", anspruch: "Verfügbarkeit von Rindenstücken." },
-                { verhalten: "Regelmäßiges Suhlen", beschreibung: "Schlammbäder bei Temperaturen über 18 °C.", funktion: "Langzeit-Kühlung, Sonnenschutz und Abwehr von Parasiten.", anspruch: "Suhlen (Schlamm/Wasser) im Sommer." },
-                { verhalten: "Liegeverhalten (Temperatur)", beschreibung: "Haufenlagerung bei Kälte vs. Abstand bei Hitze.", funktion: "Regulierung der Körperwärme.", anspruch: "Gruppe zum Kuscheln bzw. kühle Flächen." },
-                { verhalten: "Manipulation der Umgebung", beschreibung: "Gezielte Veränderung von Wasserläufen zur Pfützenbildung.", funktion: "Notkühlung bei extremer Hitze.", anspruch: "Wasserläufe (Bäche) in der Nähe." }
+                { verhalten: "Trennung der Plätze", beschreibung: ["Die Tiere halten ihre Schlaf- und Fressplätze strikt sauber und legen Kotplätze entfernt an."], funktion: ["Starker, angeborener Hygieneinstinkt", "Vermeidung von Krankheiten und Parasitenbefall"], anspruch: ["Sehr großes Platzangebot zur räumlichen Distanzierung (bis zu 15 Meter)", "Strukturierte Zonen für Ruhen, Fressen und Koten"] },
+                { verhalten: "Standortwahl für Kotplätze", beschreibung: ["Bevorzugung von feuchten Stellen oder offenen Bereichen mit Weitblick."], funktion: ["Kombination aus Sauberkeit und Sicherheit vor Feinden während des Kotens"], anspruch: ["Unterschiedliche Bodenbeschaffenheiten (trockenes Material zum Schlafen, feuchte Erde zum Koten)"] },
+                { verhalten: "Markierung der Pfade", beschreibung: ["Koten an den Rändern der festen Pfade („Wechsel“)."], funktion: ["Territoriale Markierung als Signal an durchziehende Artgenossen"], anspruch: ["Existierende, feste Pfadsysteme im Gelände"] },
+                { verhalten: "Täglicher Schlafplatz", beschreibung: ["Jeden Abend wird gemeinschaftlich ein gemütlicher Platz vorbereitet."], funktion: ["Optimaler Schutz und Erholung für die Nacht"], anspruch: ["Verfügbarkeit von wärmendem, weichem Pflanzenmaterial (Gras, Laub, Zweige)"] },
+                { verhalten: "Aufbau des Wurfnests", beschreibung: ["Graben einer Kuhle und Bau eines dicken, schützenden Walls aus Pflanzen durch die Sau."], funktion: ["Lebenswichtiger Schutz der Ferkel vor Kälte", "Verhindert das versehentliche Erdrücken der Ferkel durch weiche Polsterung"], anspruch: ["Ungestörter, abgetrennter Platz für die Mutter", "Große Mengen an losem Baumaterial in der direkten Umgebung", "Freie körperliche Beweglichkeit der Muttersau zum Bauen"] },
+                { verhalten: "Einsatz von Hilfsmitteln", beschreibung: ["Nutzung von Objekten (z.B. Baumrinde) als Schaufel zum Ausheben der Erde."], funktion: ["Effizienzsteigerung und Intelligenzleistung beim Nestbau"], anspruch: ["Komplexe Umwelt mit nutzbaren, losen Objekten"] },
+                { verhalten: "Regelmäßiges Suhlen", beschreibung: ["Ausgiebige Schlammbäder bei Temperaturen über 18 °C."], funktion: ["Lebensnotwendige Langzeit-Kühlung (Schweine besitzen kaum Schweißdrüsen)", "Sonnenschutz und Abwehr von Parasiten"], anspruch: ["Ständiger Zugang zu feuchtem Schlamm oder tiefen Wasserpfützen im Sommer", "Genügend Platz an der Suhle für mehrere Tiere"] },
+                { verhalten: "Liegeverhalten (Temperatur)", beschreibung: ["Haufenlagerung mit Körperkontakt bei Kälte vs. maximaler räumlicher Abstand bei Hitze."], funktion: ["Eigenständige Regulierung der Körperwärme (Wärmeerhalt oder Abkühlung)"], anspruch: ["Ausreichend große Liegeflächen", "Kühle Bodenbereiche im Sommer, um sich auszustrecken, ohne andere zu berühren", "Material zum Kuscheln im Winter"] },
+                { verhalten: "Manipulation der Umgebung", beschreibung: ["Gezieltes Aufstauen oder Verändern von Wasserläufen zur Pfützenbildung."], funktion: ["Notkühlung bei extremer Hitze und fehlenden Suhlen"], anspruch: ["Vorhandensein von Wasserquellen oder feuchter Erde, die mit dem Rüssel bearbeitet werden kann"] }
             ]
         }
     };
@@ -407,6 +454,7 @@
     let currentGroup = '';
     let totalSlots = 0;
     let filledSlots = 0;
+    let cardsToCreate = [];
 
     function shuffle(array) {
         for (let i = array.length - 1; i > 0; i--) {
@@ -422,6 +470,20 @@
         document.getElementById('group-title-header').innerText = "Lernfeld Biologie";
     }
 
+    // Hilfsfunktion: Baut mehrere Slots übereinander in einer Zelle
+    function buildSlotsHTML(items, type, rowIndex) {
+        let html = '<div class="slot-container">';
+        items.forEach((item, itemIndex) => {
+            const id = `slot-${type}-${rowIndex}-${itemIndex}`;
+            const cardId = `card-${type}-${rowIndex}-${itemIndex}`;
+            html += `<div class="slot" id="${id}" data-match="${cardId}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>`;
+            cardsToCreate.push({ id: cardId, text: item });
+            totalSlots++;
+        });
+        html += '</div>';
+        return html;
+    }
+
     function startGame(groupId) {
         currentGroup = groupId;
         const groupData = data[groupId];
@@ -430,24 +492,18 @@
         document.getElementById('game-screen').style.display = 'flex';
         document.getElementById('group-title-header').innerText = groupData.title;
         
-        // Buttons zurücksetzen
         document.getElementById('btn-pdf').style.display = 'none';
         document.getElementById('btn-next').style.display = 'none';
         
-        // Prüfen, ob der Lösen-Button auf dem Startbildschirm aktiviert wurde
         const showSolve = document.getElementById('enable-solve-btn').checked;
-        if (showSolve) {
-            document.getElementById('btn-solve').style.display = 'inline-block';
-        } else {
-            document.getElementById('btn-solve').style.display = 'none';
-        }
+        document.getElementById('btn-solve').style.display = showSolve ? 'inline-block' : 'none';
 
         const tbody = document.getElementById('table-body');
         const cardPool = document.getElementById('card-pool');
         tbody.innerHTML = '';
         cardPool.innerHTML = '';
         
-        let cardsToCreate = [];
+        cardsToCreate = [];
         totalSlots = 0;
         filledSlots = 0;
 
@@ -458,23 +514,14 @@
             
             let tdBeschreibung = '';
             if (index === 0) {
-                tdBeschreibung = `<td style="background-color: #eaffea;">${row.beschreibung}</td>`;
+                // Die allererste Beschreibung wird als Beispiel immer grün ausgefüllt
+                tdBeschreibung = `<td style="background-color: #eaffea;">${row.beschreibung.join('<br><br>')}</td>`;
             } else {
-                const id = `slot-beschr-${index}`;
-                tdBeschreibung = `<td><div class="slot" id="${id}" data-match="card-beschr-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
-                cardsToCreate.push({ id: `card-beschr-${index}`, text: row.beschreibung });
-                totalSlots++;
+                tdBeschreibung = `<td>${buildSlotsHTML(row.beschreibung, 'beschr', index)}</td>`;
             }
 
-            const idFunktion = `slot-funk-${index}`;
-            let tdFunktion = `<td><div class="slot" id="${idFunktion}" data-match="card-funk-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
-            cardsToCreate.push({ id: `card-funk-${index}`, text: row.funktion });
-            totalSlots++;
-
-            const idAnspruch = `slot-anspruch-${index}`;
-            let tdAnspruch = `<td><div class="slot" id="${idAnspruch}" data-match="card-anspruch-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
-            cardsToCreate.push({ id: `card-anspruch-${index}`, text: row.anspruch });
-            totalSlots++;
+            let tdFunktion = `<td>${buildSlotsHTML(row.funktion, 'funk', index)}</td>`;
+            let tdAnspruch = `<td>${buildSlotsHTML(row.anspruch, 'anspruch', index)}</td>`;
 
             tr.innerHTML = tdVerhalten + tdBeschreibung + tdFunktion + tdAnspruch;
             tbody.appendChild(tr);
@@ -492,11 +539,10 @@
         });
     }
 
-    // NEU: Automatisches Lösen
     function solveTable() {
         const slots = document.querySelectorAll('.slot');
         slots.forEach(slot => {
-            if (slot.children.length === 0) { // Nur leere Slots füllen
+            if (slot.children.length === 0) { 
                 const expectedCardId = slot.getAttribute('data-match');
                 const card = document.getElementById(expectedCardId);
                 
@@ -510,8 +556,6 @@
                 }
             }
         });
-        
-        // Wenn gelöst, den Button wieder ausblenden
         document.getElementById('btn-solve').style.display = 'none';
         checkWinCondition();
     }
@@ -565,7 +609,7 @@
     function checkWinCondition() {
         if (filledSlots === totalSlots) {
             document.getElementById('btn-pdf').style.display = 'inline-block';
-            document.getElementById('btn-solve').style.display = 'none'; // Versteckt auch den Lösen-Button
+            document.getElementById('btn-solve').style.display = 'none'; 
             if (currentGroup !== 'D') { document.getElementById('btn-next').style.display = 'inline-block'; }
         }
     }
