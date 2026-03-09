@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wildschweine - Biologie Tabellen</title>
+    
+    <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* Modernes, cleanes Design */
+        :root {
+            --primary: #007aff;
+            --success: #34c759;
+            --warning: #ff9500;
+            --error: #ff3b30;
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header Bereich */
+        header {
+            text-align: center;
+            padding: 10px 20px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header h2 { margin: 5px 0 0 0; font-size: 1.1rem; color: var(--primary); }
+
+        .container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Startbildschirm */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .checkbox-container {
+            margin-bottom: 30px;
+            background: #e5e5ea;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-container:hover { background: #d1d1d6; }
+        .checkbox-container input { cursor: pointer; transform: scale(1.2); }
+
+        .group-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 450px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .group-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Spielbildschirm Controls */
+        #game-screen { 
+            display: none; 
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: var(--bg-color);
+            gap: 10px;
+        }
+
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none; 
+            transition: opacity 0.2s;
+        }
+        
+        .action-btn.secondary {
+            background-color: #8e8e93;
+            display: block; 
+        }
+
+        .action-btn:hover { opacity: 0.8; }
+
+        /* Split-Layout: Links Tabelle, Rechts Kärtchen */
+        .game-layout {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+            padding: 0 20px 20px 20px;
+            gap: 20px;
+        }
+
+        .table-section {
+            flex: 7;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            border: 1px solid #e5e5ea;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            width: 25%;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        th { background-color: #f5f5f7; font-weight: 600; position: sticky; top: 0; z-index: 5; }
+
+        .slot {
+            min-height: 50px;
+            background-color: #fafafa;
+            border: 2px dashed #d1d1d6;
+            border-radius: 8px;
+            padding: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .slot.drag-over {
+            background-color: #e5f0ff;
+            border-color: var(--primary);
+        }
+
+        .flash-error { animation: errorBlink 0.6s ease; }
+
+        @keyframes errorBlink {
+            0%, 100% { background-color: #fafafa; border-color: #d1d1d6; }
+            50% { background-color: #ffe5e5; border-color: var(--error); }
+        }
+
+        .card-section {
+            flex: 3;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-section h3 {
+            margin: 0;
+            padding: 15px;
+            background: #f5f5f7;
+            font-size: 1rem;
+            border-bottom: 1px solid #e5e5ea;
+            text-align: center;
+        }
+
+        #card-pool {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background-color: white;
+            border: 1px solid #d1d1d6;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: grab;
+            font-size: 0.9rem;
+            width: 100%;
+            box-sizing: border-box;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .card:active { cursor: grabbing; box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+
+        .card.correct {
+            border-color: var(--success);
+            background-color: #eaffea;
+            box-shadow: none;
+            cursor: default;
+            width: 100%;
+            margin: 0;
+        }
+
+        /* Responsives Design */
+        @media (max-width: 950px) {
+            body { overflow: auto; }
+            .game-layout {
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+                padding: 10px;
+                padding-bottom: 250px;
+            }
+            .table-section {
+                flex: none;
+                overflow-x: auto;
+                padding: 10px;
+            }
+            .card-section {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 240px;
+                border-radius: 20px 20px 0 0;
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+                z-index: 100;
+                border-top: 3px solid var(--primary);
+            }
+            #card-pool { flex-direction: row; flex-wrap: wrap; }
+            .card { width: auto; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Wildschweine</h1>
+    <h2 id="group-title-header">Lernfeld Biologie</h2>
+</header>
+
+<div class="container">
+    <div id="start-screen">
+        <p style="font-size: 1.1rem; text-align: center; color: var(--text-muted); margin-bottom: 20px;">
+            Wähle eine Tabelle aus, um zu beginnen.
+        </p>
+
+        <label class="checkbox-container">
+            <input type="checkbox" id="enable-solve-btn">
+            <strong>"Lösen"-Button für Testzwecke anzeigen</strong>
+        </label>
+
+        <button class="group-btn" onclick="startGame('A')">Gruppe A: Soziale Organisation</button>
+        <button class="group-btn" onclick="startGame('B')">Gruppe B: Kommunikation & Rituale</button>
+        <button class="group-btn" onclick="startGame('C')">Gruppe C: Strategien & Raum</button>
+        <button class="group-btn" onclick="startGame('D')">Gruppe D: Hygiene & Klimamanagement</button>
+    </div>
+
+    <div id="game-screen">
+        
+        <div class="controls">
+            <button class="action-btn secondary" onclick="showStartScreen()">Zurück</button>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                <button class="action-btn" id="btn-solve" onclick="solveTable()" style="background-color: var(--warning); color: #000;">Tabelle automatisch lösen</button>
+                
+                <button class="action-btn" id="btn-pdf" onclick="exportPDF()" style="background-color: var(--success);">Lösung als PDF</button>
+                <button class="action-btn" id="btn-next" onclick="nextGroup()">Nächste Tabelle</button>
+            </div>
+        </div>
+
+        <div class="game-layout">
+            <div class="table-section">
+                <div id="pdf-content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Verhalten</th>
+                                <th>Beschreibung (Was tun sie?)</th>
+                                <th>Biologische Funktion (Warum?)</th>
+                                <th>Anspruch an die Umwelt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <h3>Kärtchen zum Zuordnen</h3>
+                <div id="card-pool">
+                    </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const data = {
+        "A": {
+            title: "Gruppe A: Soziale Organisation",
+            rows: [
+                { verhalten: "Bildung stabiler Rotten", beschreibung: "Weibchen, Nachkommen und Ferkel schließen sich zu festen Gruppen von 20–30 Tieren zusammen.", funktion: "Schutz der Gemeinschaft und soziale Stabilität.", anspruch: "Ausreichend großer Lebensraum (Habitat)." },
+                { verhalten: "Führung durch „funktionale Autorität“", beschreibung: "Die erfahrenste Bache gibt Anstöße für Ruhephasen und bestimmt Wanderrouten.", funktion: "Sicherheit und Nutzung der Lebenserfahrung des Leittieres.", anspruch: "Vorhandensein eines erfahrenen Leittieres." },
+                { verhalten: "Einhaltung einer stabilen Hierarchie", beschreibung: "Die Rangordnung unter den Weibchen bleibt über lange Zeit gleich.", funktion: "Vermeidung von kräftezehrenden Kämpfen innerhalb der Gruppe.", anspruch: "Stabile Gruppenzusammensetzung ohne ständige Wechsel." },
+                { verhalten: "Lebenswege der Eber", beschreibung: "Junge Männchen verlassen die Rotte mit 10–18 Monaten und leben später solitär.", funktion: "Fortpflanzung (Kontakt zu Rotten nur während der Rausche).", anspruch: "Vernetzte Gebiete für Wanderungen und Reviere für Einzelgänger." },
+                { verhalten: "Sinneserkennung", beschreibung: "Kombination von Geruch, Stimme und Aussehen zur Identifizierung.", funktion: "Austausch von Infos über Identität, Gesundheit und Hormone.", anspruch: "Soziale Nähe für direkten Kontakt." },
+                { verhalten: "Langzeit-Informationsspeicherung", beschreibung: "Speichern von Wissen über Artgenossen und Objekte über lange Zeiträume.", funktion: "Bewältigung komplexer sozialer Gefüge.", anspruch: "Komplexe Umwelt mit sozialen Herausforderungen." },
+                { verhalten: "„Freundschaften“", beschreibung: "Gezielte Auswahl von Partnern für engen Körperkontakt beim Schlafen.", funktion: "Festigung positiver Bindungen basierend auf Sympathie.", anspruch: "Wahlmöglichkeit zwischen verschiedenen Sozialpartnern." },
+                { verhalten: "Soziale Rollen", beschreibung: "Bildung von Netzwerken mit Knotenpunkten (Hubs) und Tieren am Rand.", funktion: "Stärkung des Zusammenhalts oder Distanzierung von Unruhestiftern.", anspruch: "Funktionierende Gruppenstruktur." },
+                { verhalten: "Emotionale Ansteckung", beschreibung: "Schweine reagieren empfindlich auf Stress oder Schmerz ihrer Artgenossen.", funktion: "Schnelle Reaktion der gesamten Gruppe auf Gefahren.", anspruch: "Enge soziale Einbindung in die Gruppe." },
+                { verhalten: "Stressabbau durch Freunde", beschreibung: "Die bloße Anwesenheit vertrauter Partner mindert die Folgen negativer Erlebnisse.", funktion: "„Soziale Pufferung“ zum Schutz der Gesundheit.", anspruch: "Vorhandensein stabiler, vertrauter Bindungen." }
+            ]
+        },
+        "B": {
+            title: "Gruppe B: Kommunikation & Rituale",
+            rows: [
+                { verhalten: "Ohrstellung", beschreibung: "Das Schwein richtet die Ohren nach vorne, legt sie nach hinten an oder hält sie asymmetrisch.", funktion: "Dient als „Stimmungsbarometer“ für die Artgenossen.", anspruch: "Sichtkontakt zwischen den Tieren." },
+                { verhalten: "Ausdruck über den Schwanz", beschreibung: "Geringelt (entspannt), wedelnd (freudig) oder eingezogen (akuter Stress).", funktion: "Signalisierung des Wohlbefindens oder Warnsignal bei Not.", anspruch: "Bewegungsfreiheit für Signale." },
+                { verhalten: "Signale durch Nacken und Körper", beschreibung: "Gestreckter Nacken vs. gesenkter Nacken.", funktion: "Konfliktvermeidung und Verdeutlichung von Absichten.", anspruch: "Freie Sicht auf die Körpersprache." },
+                { verhalten: "Lebenswege der Eber", beschreibung: "Wechsel von der Muttergruppe zur solitären Lebensweise als Einzelgänger.", funktion: "Vermeidung von Inzucht und Suche nach Paarungspartnern.", anspruch: "Ausreichend Platz für unterschiedliche Lebensweisen." },
+                { verhalten: "Ruhiges Grunzen", beschreibung: "Kurze, tiefe Töne in gleichmäßigem Rhythmus.", funktion: "Kontaktpflege innerhalb der Gruppe bei Wohlbefinden.", anspruch: "Soziale Gruppe für akustischen Austausch." },
+                { verhalten: "Alarmrufe („Bellen“)", beschreibung: "Kurze, raue Laute ohne feste Tonhöhe.", funktion: "Warnung der Gruppe vor Gefahr und Auslösung der Flucht.", anspruch: "Akustische Reichweite innerhalb des Reviers." },
+                { verhalten: "Hohe Schreie / Quieken", beschreibung: "Sehr hohe, laute Töne bei Schmerz oder Unterordnung.", funktion: "Signalisieren von extremer Not oder Nachgeben im Rangstreit.", anspruch: "Soziale Interaktion mit Artgenossen." },
+                { verhalten: "Rhythmischer „Säugegesang“", beschreibung: "Spezielles Grunzen der Muttersau.", funktion: "Locken der Ferkel und Steuerung des Milchflusses.", anspruch: "Geschützte Plätze für die Aufzucht." },
+                { verhalten: "Abstand bei Futtersuche", beschreibung: "Einhalten einer Distanz von 2 bis 4 Metern zum nächsten Tier.", funktion: "Raum für individuelle Erkundung ohne Bedrängung.", anspruch: "Weitläufiges Gelände mit Futtervorkommen." },
+                { verhalten: "Nasenkontakt", beschreibung: "Direktes Berühren von Nase zu Nase.", funktion: "Freundschaftliche Geste zur Festigung der sozialen Bindung.", anspruch: "Friedliches Sozialgefüge." },
+                { verhalten: "Seitliches Drücken/Aushebeln", beschreibung: "Schulterdruck oder Anheben mit dem Rüssel.", funktion: "Rituelles Messen der Kraft zur Klärung der Rangordnung.", anspruch: "Ausreichend Raum für körperliche Interaktion." }
+            ]
+        },
+        "C": {
+            title: "Gruppe C: Strategien & Raum",
+            rows: [
+                { verhalten: "Die „Win-Shift“-Strategie", beschreibung: "Schweine merken sich Futterstellen, meiden diese aber nach Erfolg vorerst.", funktion: "Schutz der Ressourcen, damit diese nachwachsen können.", anspruch: "Regenerationsfähige Natur (Wurzeln, Früchte)." },
+                { verhalten: "Soziales Lernen", beschreibung: "Unerfahrene Tiere folgen informierten Gruppenmitgliedern zu Futterstellen.", funktion: "Schnellerer Zugang zu Nahrung durch kollektives Wissen.", anspruch: "Erfahrene Gruppenmitglieder." },
+                { verhalten: "Gezielte Täuschung", beschreibung: "Verbergen von Futterentdeckungen oder Irreführung von Ranghöheren.", funktion: "Schutz der eigenen Nahrung vor stärkeren Tieren.", anspruch: "Soziale Hierarchie mit Futterkonkurrenz." },
+                { verhalten: "Auswahl von „Hotspots“", beschreibung: "Gezielte Rückkehr zu Stellen mit energiereichem Futter.", funktion: "Effiziente Energieaufnahme.", anspruch: "Ressourcenreiche Gebiete." },
+                { verhalten: "Zeitaufwand Nahrungssuche", beschreibung: "76–80 % des Tages werden mit Wühlen und Suchen verbracht.", funktion: "Sicherstellung der Energieversorgung als Allesfresser.", anspruch: "Boden mit natürlichem Futterangebot." },
+                { verhalten: "Lange Wanderstrecken", beschreibung: "Tägliche Strecken von 4 bis 6 Kilometern.", funktion: "Erschließung weit verteilter Futterquellen.", anspruch: "Weitläufige, unverbaute Landschaften." },
+                { verhalten: "Bevorzugung von „erarbeitetem“ Futter", beschreibung: "Schweine wühlen lieber selbst, statt „umsonst“ zu fressen.", funktion: "Das Suchverhalten selbst bereitet Freude.", anspruch: "Wühlfähiger Boden." },
+                { verhalten: "Nutzung eines großflächigen Reviers", beschreibung: "Beanspruchung von 40 bis 150 Quadratkilometern in Europa.", funktion: "Deckung aller täglichen Bedürfnisse (Futter, Partner).", anspruch: "Zusammenhängende Waldgebiete." },
+                { verhalten: "Natürliche Dichte pro Fläche", beschreibung: "Ca. 10 Tiere pro Quadratkilometer in Westeuropa.", funktion: "Anpassung an das natürliche Nahrungsangebot der Umwelt.", anspruch: "Intaktes Ökosystem ohne menschliche Beifütterung." }
+            ]
+        },
+        "D": {
+            title: "Gruppe D: Hygiene & Klimamanagement",
+            rows: [
+                { verhalten: "Trennung der Plätze", beschreibung: "Die Tiere halten ihre Schlafplätze sauber und legen Kotplätze entfernt an.", funktion: "Angeborener Hygieneinstinkt zur Vermeidung von Verschmutzung.", anspruch: "Genügend Platz für räumliche Trennung." },
+                { verhalten: "Standortwahl für Kotplätze", beschreibung: "Bevorzugung von feuchten Stellen oder offenen Bereichen mit Weitblick.", funktion: "Kombination aus Sauberkeit und Sicherheit.", anspruch: "Feuchte Stellen oder Wasserquellen." },
+                { verhalten: "Markierung der Pfade", beschreibung: "Koten an den Rändern der festen Pfade („Wechsel“).", funktion: "Territoriale Markierung als Signal an Artgenossen.", anspruch: "Existierende Pfadsysteme im Wald." },
+                { verhalten: "Täglicher Schlafplatz", beschreibung: "Jeden Abend wird ein gemütlicher Platz vorbereitet.", funktion: "Schutz und Erholung für die Nacht.", anspruch: "Pflanzenmaterial (Gras, Laub, Zweige)." },
+                { verhalten: "Aufbau des Wurfnests", beschreibung: "Graben einer Kuhle und Bau eines schützenden Walls aus Pflanzen.", funktion: "Schutz der Ferkel vor Kälte und Erdrücken durch die Sau.", anspruch: "Versteckte Plätze und Baumaterialien." },
+                { verhalten: "Einsatz von Hilfsmitteln", beschreibung: "Nutzung von Baumrinde als Schaufel zum Ausheben der Erde.", funktion: "Effizienzsteigerung beim Nestbau.", anspruch: "Verfügbarkeit von Rindenstücken." },
+                { verhalten: "Regelmäßiges Suhlen", beschreibung: "Schlammbäder bei Temperaturen über 18 °C.", funktion: "Langzeit-Kühlung, Sonnenschutz und Abwehr von Parasiten.", anspruch: "Suhlen (Schlamm/Wasser) im Sommer." },
+                { verhalten: "Liegeverhalten (Temperatur)", beschreibung: "Haufenlagerung bei Kälte vs. Abstand bei Hitze.", funktion: "Regulierung der Körperwärme.", anspruch: "Gruppe zum Kuscheln bzw. kühle Flächen." },
+                { verhalten: "Manipulation der Umgebung", beschreibung: "Gezielte Veränderung von Wasserläufen zur Pfützenbildung.", funktion: "Notkühlung bei extremer Hitze.", anspruch: "Wasserläufe (Bäche) in der Nähe." }
+            ]
+        }
+    };
+
+    let currentGroup = '';
+    let totalSlots = 0;
+    let filledSlots = 0;
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function showStartScreen() {
+        document.getElementById('start-screen').style.display = 'flex';
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('group-title-header').innerText = "Lernfeld Biologie";
+    }
+
+    function startGame(groupId) {
+        currentGroup = groupId;
+        const groupData = data[groupId];
+        
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        document.getElementById('group-title-header').innerText = groupData.title;
+        
+        // Buttons zurücksetzen
+        document.getElementById('btn-pdf').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+        
+        // Prüfen, ob der Lösen-Button auf dem Startbildschirm aktiviert wurde
+        const showSolve = document.getElementById('enable-solve-btn').checked;
+        if (showSolve) {
+            document.getElementById('btn-solve').style.display = 'inline-block';
+        } else {
+            document.getElementById('btn-solve').style.display = 'none';
+        }
+
+        const tbody = document.getElementById('table-body');
+        const cardPool = document.getElementById('card-pool');
+        tbody.innerHTML = '';
+        cardPool.innerHTML = '';
+        
+        let cardsToCreate = [];
+        totalSlots = 0;
+        filledSlots = 0;
+
+        groupData.rows.forEach((row, index) => {
+            const tr = document.createElement('tr');
+            
+            let tdVerhalten = `<td><strong>${row.verhalten}</strong></td>`;
+            
+            let tdBeschreibung = '';
+            if (index === 0) {
+                tdBeschreibung = `<td style="background-color: #eaffea;">${row.beschreibung}</td>`;
+            } else {
+                const id = `slot-beschr-${index}`;
+                tdBeschreibung = `<td><div class="slot" id="${id}" data-match="card-beschr-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
+                cardsToCreate.push({ id: `card-beschr-${index}`, text: row.beschreibung });
+                totalSlots++;
+            }
+
+            const idFunktion = `slot-funk-${index}`;
+            let tdFunktion = `<td><div class="slot" id="${idFunktion}" data-match="card-funk-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
+            cardsToCreate.push({ id: `card-funk-${index}`, text: row.funktion });
+            totalSlots++;
+
+            const idAnspruch = `slot-anspruch-${index}`;
+            let tdAnspruch = `<td><div class="slot" id="${idAnspruch}" data-match="card-anspruch-${index}" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div></td>`;
+            cardsToCreate.push({ id: `card-anspruch-${index}`, text: row.anspruch });
+            totalSlots++;
+
+            tr.innerHTML = tdVerhalten + tdBeschreibung + tdFunktion + tdAnspruch;
+            tbody.appendChild(tr);
+        });
+
+        cardsToCreate = shuffle(cardsToCreate);
+        cardsToCreate.forEach(card => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.id = card.id;
+            div.draggable = true;
+            div.innerText = card.text;
+            div.ondragstart = dragStart;
+            cardPool.appendChild(div);
+        });
+    }
+
+    // NEU: Automatisches Lösen
+    function solveTable() {
+        const slots = document.querySelectorAll('.slot');
+        slots.forEach(slot => {
+            if (slot.children.length === 0) { // Nur leere Slots füllen
+                const expectedCardId = slot.getAttribute('data-match');
+                const card = document.getElementById(expectedCardId);
+                
+                if (card) {
+                    slot.appendChild(card);
+                    card.draggable = false;
+                    card.classList.add('correct');
+                    slot.style.border = 'none';
+                    slot.style.padding = '0';
+                    filledSlots++;
+                }
+            }
+        });
+        
+        // Wenn gelöst, den Button wieder ausblenden
+        document.getElementById('btn-solve').style.display = 'none';
+        checkWinCondition();
+    }
+
+    let draggedElementId = null;
+
+    function dragStart(ev) {
+        draggedElementId = ev.target.id;
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function allowDrop(ev) { ev.preventDefault(); }
+
+    function dragEnter(ev) {
+        ev.preventDefault();
+        if (ev.target.classList.contains('slot')) { ev.target.classList.add('drag-over'); }
+    }
+
+    function dragLeave(ev) {
+        if (ev.target.classList.contains('slot')) { ev.target.classList.remove('drag-over'); }
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        let targetSlot = ev.target;
+        
+        if (!targetSlot.classList.contains('slot')) { targetSlot = targetSlot.closest('.slot'); }
+        
+        if (targetSlot && targetSlot.children.length === 0) {
+            targetSlot.classList.remove('drag-over');
+            const expectedCardId = targetSlot.getAttribute('data-match');
+            let dataId = ev.dataTransfer.getData("text") || draggedElementId;
+
+            if (dataId === expectedCardId) {
+                const card = document.getElementById(dataId);
+                targetSlot.appendChild(card);
+                card.draggable = false;
+                card.classList.add('correct');
+                targetSlot.style.border = 'none';
+                targetSlot.style.padding = '0';
+                
+                filledSlots++;
+                checkWinCondition();
+            } else {
+                targetSlot.classList.add('flash-error');
+                setTimeout(() => targetSlot.classList.remove('flash-error'), 600);
+            }
+        }
+    }
+
+    function checkWinCondition() {
+        if (filledSlots === totalSlots) {
+            document.getElementById('btn-pdf').style.display = 'inline-block';
+            document.getElementById('btn-solve').style.display = 'none'; // Versteckt auch den Lösen-Button
+            if (currentGroup !== 'D') { document.getElementById('btn-next').style.display = 'inline-block'; }
+        }
+    }
+
+    function nextGroup() {
+        const groups = ['A', 'B', 'C', 'D'];
+        let currentIndex = groups.indexOf(currentGroup);
+        if (currentIndex < groups.length - 1) { startGame(groups[currentIndex + 1]); }
+    }
+
+    function exportPDF() {
+        const element = document.getElementById('pdf-content');
+        const opt = {
+            margin:       10,
+            filename:     `Tabelle_Wildschweine_${currentGroup}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>
